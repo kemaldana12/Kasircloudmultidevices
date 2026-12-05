@@ -1,4 +1,4 @@
-name: Build Android APK & iOS IPA
+name: Build Android APK & iOS Simulator
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   build-ios:
-    name: Build iOS IPA (Unsigned / Simulator)
+    name: Build iOS Simulator
     runs-on: macos-latest
     steps:
       - name: Clone Repository (Main)
@@ -66,27 +66,24 @@ jobs:
           npx cap add ios
           npx cap sync ios
 
-      - name: Build iOS Archive (Unsigned)
+      - name: Build iOS Simulator App
         run: |
-          xcodebuild archive \
-            -project ios/App/App.xcodeproj \
+          xcodebuild -project ios/App/App.xcodeproj \
             -scheme App \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath build/App.xcarchive \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES
+            CODE_SIGNING_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
 
-      - name: Package Unsigned IPA
+      - name: Package Simulator App Zip
         run: |
-          mkdir -p Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app Payload/
-          zip -r KasirPro-POS-iOS-Unsigned.ipa Payload
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r ../../../../KasirPro-POS-iOS-Simulator.zip App.app
 
-      - name: Upload iOS IPA Artifact
+      - name: Upload iOS Simulator Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KasirPro-POS-iOS-IPA
-          path: KasirPro-POS-iOS-Unsigned.ipa
+          name: KasirPro-POS-iOS-Simulator
+          path: KasirPro-POS-iOS-Simulator.zip
