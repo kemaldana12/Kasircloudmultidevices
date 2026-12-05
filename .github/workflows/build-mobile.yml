@@ -65,10 +65,13 @@ jobs:
           npm install
           npx cap add ios
           npx cap sync ios
+          if [ -f ios/App/Podfile ]; then
+            cd ios/App && pod install && cd ../..
+          fi
 
       - name: Build iOS Simulator App
         run: |
-          xcodebuild -project ios/App/App.xcodeproj \
+          xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
             -sdk iphonesimulator \
